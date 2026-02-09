@@ -1,7 +1,13 @@
 # BNBClaw
 
-BNBClaw is a Polyclaw-style autonomous agent framework for the BNB ecosystem.
-Agents observe onchain state, reason offchain, and execute transactions on BSC or opBNB through a deterministic executor and an onchain vault.
+BNBClaw is an autonomous agent framework for the BNB ecosystem. It lets builders run agents that observe onchain state, decide actions offchain, and execute verifiable transactions on BSC or opBNB via a deterministic executor and an onchain vault.
+
+## What It Does
+
+- Runs agents on a `observe -> reason -> decide -> execute` loop.
+- Enforces typed action intents (no free-text transactions).
+- Executes through an onchain vault that emits canonical `AgentAction` events.
+- Ships with a reference Watcher agent and a demo UI.
 
 ## What This Repo Contains
 
@@ -21,19 +27,34 @@ Agents observe onchain state, reason offchain, and execute transactions on BSC o
 - `contracts` — onchain agent vault and events.
 - `apps/demo` — reference UI + demo flow.
 
-## Quick Start (Planned)
+## Quick Start
 
-1. Install dependencies in the monorepo root.
-2. Configure RPC endpoints and a local wallet.
-3. Run the reference agent and update the demo feed.
+1. Install dependencies and build:
 
-See `docs/runbook.md` for the full flow.
+```bash
+npm install
+npm run build
+```
 
-Details will be added as the build progresses.
+2. Run the agent in dry mode (no onchain tx):
+
+```bash
+node packages/cli/dist/index.js
+```
+
+3. Run onchain with testnet config:
+
+```bash
+export BNBCLAW_EXECUTE=true
+export BNBCLAW_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545/
+export BNBCLAW_PRIVATE_KEY=0xYOUR_KEY
+export BNBCLAW_VAULT_ADDRESS=0xYourVault
+export BNBCLAW_CHAIN_ID=97
+export BNBCLAW_SAFE_RECIPIENT=0xYourEOA
+
+node packages/cli/dist/index.js
+```
+
+See `docs/runbook.md` for deploy + allowlist steps.
 
 ## Notes
-
-This repo is designed for OpenClaw/Good Vibes Only submission requirements:
-- Onchain proof via contract address or tx hash.
-- Reproducible build via public repo + setup steps.
-- No token launch during the event.
