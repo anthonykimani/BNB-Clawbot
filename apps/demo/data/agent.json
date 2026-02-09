@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-02-09T20:14:52.659Z",
+  "status": "ok",
+  "intent": {
+    "protocol": "generic",
+    "method": "transfer",
+    "args": {
+      "to": "0x24Fd0aC9CDeC90b44B6138F63fAE3c924d038Cae",
+      "amount": 0.04
+    },
+    "confidence": 0.72,
+    "reason": "Balance below threshold, sweeping to safe address"
+  },
+  "txHash": "0xc89f5a695f2486f7794919c0460fffab0ce70baf4535385224db961a517f913f"
+}

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BNBClaw Demo</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --ink: #0f1b2d;
+        --stone: #f6f1e7;
+        --clay: #e6d5bf;
+        --accent: #f2a65a;
+        --accent-deep: #d6782c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", "IBM Plex Sans", "Helvetica Neue", sans-serif;
+        color: var(--ink);
+        background: radial-gradient(circle at top, #fff7eb 0%, #f7e8d3 55%, #e8d5bd 100%);
+      }
+
+      header {
+        padding: 48px 24px 24px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      header h1 {
+        font-size: 40px;
+        margin: 0 0 12px;
+        letter-spacing: -0.02em;
+      }
+
+      header p {
+        max-width: 680px;
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.5;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+        padding: 24px;
+        max-width: 1100px;
+        margin: 0 auto 48px;
+      }
+
+      .card {
+        background: var(--stone);
+        border: 1px solid var(--clay);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 12px 30px rgba(29, 26, 18, 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent, rgba(242, 166, 90, 0.12));
+        pointer-events: none;
+      }
+
+      .card h2 {
+        margin-top: 0;
+        font-size: 20px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(242, 166, 90, 0.2);
+        color: var(--accent-deep);
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      .list {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        display: grid;
+        gap: 12px;
+      }
+
+      .list li {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid #efe3d2;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 14px;
+      }
+
+      .list strong {
+        font-size: 15px;
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        color: #6c5d48;
+        font-size: 12px;
+      }
+
+      footer {
+        text-align: center;
+        padding: 24px 16px 40px;
+        color: #6c5d48;
+        font-size: 13px;
+      }
+
+      @media (max-width: 600px) {
+        header h1 {
+          font-size: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="tag">BNBClaw Demo - OpenClaw Edition</div>
+      <h1>Autonomous agent execution, verified onchain.</h1>
+      <p>
+        This demo UI mirrors the reference Watcher agent. It displays latest observations, intents,
+        and the transactions emitted by the AgentVault.
+      </p>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Agent Status</h2>
+        <ul class="list" id="status"></ul>
+      </article>
+
+      <article class="card">
+        <h2>Latest Intents</h2>
+        <ul class="list" id="intents"></ul>
+      </article>
+
+      <article class="card">
+        <h2>Onchain Actions</h2>
+        <ul class="list" id="actions"></ul>
+      </article>
+    </section>
+
+    <footer>
+      Replace the placeholders with real RPC data or live tx hashes during submission.
+    </footer>
+
+    <script>
+      function renderList(targetId, items, template) {
+        const target = document.getElementById(targetId);
+        target.innerHTML = items.map(template).join("");
+      }
+
+      async function loadAgentFeed() {
+        try {
+          const response = await fetch("./data/agent.json", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("Missing agent feed");
+          }
+
+          const feed = await response.json();
+          renderStatus(feed);
+          renderIntent(feed);
+          renderActions(feed);
+        } catch (error) {
+          renderStatus({
+            status: "offline",
+            timestamp: new Date().toISOString()
+          });
+          renderIntent({ intent: { method: "custom", reason: "Awaiting agent output" } });
+          renderActions({ txHash: "pending" });
+        }
+      }
+
+      function renderStatus(feed) {
+        const items = [
+          { label: "Agent", value: "Watcher v0.1" },
+          { label: "Status", value: feed.status ?? "pending" },
+          { label: "Last Update", value: feed.timestamp ?? "--" }
+        ];
+
+        renderList("status", items, (item) => {
+          return `
+            <li>
+              <strong>${item.label}</strong>
+              <div>${item.value}</div>
+            </li>
+          `;
+        });
+      }
+
+      function renderIntent(feed) {
+        const intent = feed.intent ?? {};
+        const items = [
+          {
+            title: intent.method ?? "custom",
+            detail: intent.reason ?? "No intent yet",
+            time: feed.timestamp ? new Date(feed.timestamp).toUTCString() : "--"
+          }
+        ];
+
+        renderList("intents", items, (item) => {
+          return `
+            <li>
+              <strong>${item.title}</strong>
+              <div>${item.detail}</div>
+              <div class="meta"><span>Intent</span><span>${item.time}</span></div>
+            </li>
+          `;
+        });
+      }
+
+      function renderActions(feed) {
+        const items = [
+          {
+            title: "AgentAction emitted",
+            detail: feed.txHash ?? "pending",
+            time: feed.timestamp ? new Date(feed.timestamp).toUTCString() : "--"
+          }
+        ];
+
+        renderList("actions", items, (item) => {
+          return `
+            <li>
+              <strong>${item.title}</strong>
+              <div>${item.detail}</div>
+              <div class="meta"><span>Tx</span><span>${item.time}</span></div>
+            </li>
+          `;
+        });
+      }
+
+      loadAgentFeed();
+    </script>
+  </body>
+</html>

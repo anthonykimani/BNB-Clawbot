@@ -1,0 +1,16 @@
+{
+  "name": "@bnbclaw/cli",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "bnbclaw": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@bnbclaw/agent-kernel": "0.1.0",
+    "@bnbclaw/executor": "0.1.0"
+  }
+}
